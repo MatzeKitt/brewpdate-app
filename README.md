@@ -1,0 +1,69 @@
+# Brewpdate
+
+Keeps Homebrew up to date from the menu bar, in the spirit of [Brewlet](https://github.com/zkokaja/Brewlet).
+
+## Features
+
+- **Menu bar only**: no Dock icon, no window. The mug in the menu bar fills up when updates are available, with translucent update arrows in it.
+- **Updates**: lists every outdated formula and cask with its installed and new version. All of them are checked to start with; uncheck the ones to leave alone, or use **Select all** to check or uncheck them all at once. **Update** upgrades the checked packages and shows Homebrew's output as it runs. Pinned formulae are listed but can't be checked, as `brew upgrade` skips them.
+- **Services**: lists the services of all installed formulae with their state (running, stopped, not started, scheduled, error with its exit code) and starts, stops and restarts them.
+- **Checks on a schedule**: every 1, 3, 6, 12 or 24 hours, and right away after waking from sleep when a check fell due meanwhile. Each check runs `brew update` first (can be turned off) and then `brew outdated`. ⌘R in the menu checks right away.
+- **Notifications** about new updates, once per package and version.
+- **Casks that update themselves**, like most browsers, are left out unless Settings → Include casks that update themselves is on (`--greedy`).
+- **Password prompts**: some cask installers need an administrator. Homebrew then asks for the password in a dialog instead of a terminal.
+- Opens at login if you like, in English and German, and updates itself with [Sparkle](https://sparkle-project.org).
+
+## Requirements
+
+- macOS 26 or later
+- [Homebrew](https://brew.sh) in `/opt/homebrew` or `/usr/local`
+- To build: Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+
+## Build and run
+
+```sh
+make run
+```
+
+That generates the Xcode project from `project.yml`, builds, and launches `build/DerivedData/Build/Products/Debug/Brewpdate.app`. `make test` runs the tests of `Packages/BrewpdateKit`, which holds everything that talks to `brew`. `make help` lists the rest.
+
+A fresh clone signs ad-hoc. Then macOS asks for the notification permission again after every rebuild, as each build looks like a different app. To avoid that, copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` and fill in your team.
+
+### Trying it with updates that aren't there
+
+```sh
+make demo
+```
+
+That relaunches a Debug build with `Tools/fake-brew` in place of `brew`: nine outdated packages, one of them pinned, and seven services in every state. Upgrades and service changes only pretend, and are remembered until the next `make demo`. `make run` goes back to the real Homebrew.
+
+A Debug build takes the stand-in's path from `BREWPDATE_BREW`. Release builds ignore the variable.
+
+## How it works
+
+Brewpdate runs the `brew` command line tool and reads its JSON output (`brew outdated --json=v2`, `brew services list --json`). It isn't sandboxed, and can't be: a sandboxed app passes its sandbox on to every process it starts, and `brew` has to write to `/opt/homebrew`, its caches and `/Applications`. So it can't ship on the Mac App Store.
+
+An app started from the Finder gets almost no environment from the user's shell. Brewpdate runs `brew` with a `PATH` that has Homebrew's own `bin` and `sbin` first, and with `HOMEBREW_NO_AUTO_UPDATE` set, as checks run `brew update` themselves. Other `HOMEBREW_*` variables from your shell profile don't apply.
+
+Cask installers that need an administrator run `sudo`, which has no terminal to ask on. Brewpdate sets `SUDO_ASKPASS` to `askpass` in its bundle, so Homebrew runs `sudo -A`, which shows a password dialog instead.
+
+## Releasing
+
+Pushing a version tag builds, signs and publishes a release:
+
+```sh
+git tag -a v1.0.0 -m "First release"
+git push origin v1.0.0
+```
+
+`.github/workflows/release.yml` builds the app with the tag's version, signs it with Developer ID, notarizes it, and publishes a GitHub release with the zipped app and the Sparkle appcast. The workflow lists the secrets it needs.
+
+Updates are signed with the Sparkle key in the login keychain under the account `brewpdate`; its public key is `SUPublicEDKey` in `project.yml`. The workflow takes the private key from the `SPARKLE_PRIVATE_KEY` secret. To set it:
+
+```sh
+generate_keys --account brewpdate -x sparkle-private.key   # from Sparkle's bin directory
+gh secret set SPARKLE_PRIVATE_KEY < sparkle-private.key
+rm sparkle-private.key
+```
+
+Keep the key: installed apps reject any update signed with another one.

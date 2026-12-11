@@ -1,0 +1,10 @@
+#!/bin/sh
+# Homebrew runs `sudo -A` when SUDO_ASKPASS points here, for cask installers that need an
+# administrator, so the password is asked for in a dialog rather than on a terminal Brewpdate
+# doesn't have. sudo reads the password from stdout; canceling exits non-zero, and sudo fails.
+exec /usr/bin/osascript - "${BREWPDATE_ASKPASS_PROMPT:-Homebrew needs your password to install an update.}" <<'APPLESCRIPT'
+on run argv
+	set answer to display dialog (item 1 of argv) default answer "" with hidden answer with title "Brewpdate" with icon caution
+	return text returned of answer
+end run
+APPLESCRIPT

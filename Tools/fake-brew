@@ -1,0 +1,132 @@
+#!/bin/sh
+# A stand-in for `brew` with made-up outdated packages and services, for trying Brewpdate
+# without touching the real Homebrew. `make demo` starts a Debug build with it.
+#
+# It answers the commands Brewpdate runs, like `brew` does, and remembers upgrades and service
+# changes in $BREWPDATE_FAKE_STATE (default: a folder in $TMPDIR). `make demo` clears that
+# folder, so every demo starts with all updates available again.
+
+state=${BREWPDATE_FAKE_STATE:-${TMPDIR:-/tmp}/brewpdate-fake-brew}
+mkdir -p "$state/services"
+touch "$state/upgraded"
+
+# name installed current pinned
+formulae='ffmpeg 7.1_3 7.1.1
+git 2.47.0 2.47.1
+node 22.11.0 23.3.0 pinned
+openssl@3 3.4.0 3.4.1
+python@3.13 3.13.0 3.13.1
+wget 1.24.5 1.25.0'
+
+# name installed current
+casks='docker-desktop 4.36.0 4.37.1
+firefox 133.0 134.0
+visual-studio-code 1.95.3 1.96.0'
+
+# name status user exit_code
+services='dnsmasq started root -
+mailpit started me -
+mysql@8.4 started me -
+nginx error me 1
+postgresql@17 none - -
+redis stopped me -
+unbound scheduled root -'
+
+is_upgraded() {
+	grep -qx "$1" "$state/upgraded"
+}
+
+json_or_null() {
+	if [ "$1" = - ]; then printf 'null'; else printf '"%s"' "$1"; fi
+}
+
+outdated() {
+	printf '{"formulae": ['
+	separator=''
+	echo "$formulae" | while read -r name installed current pinned; do
+		is_upgraded "$name" && continue
+		[ "$pinned" = pinned ] && pinned=true || pinned=false
+		printf '%s{"name": "%s", "installed_versions": ["%s"], "current_version": "%s", "pinned": %s, "pinned_version": null}' \
+			"$separator" "$name" "$installed" "$current" "$pinned"
+		separator=', '
+	done
+	printf '], "casks": ['
+	separator=''
+	echo "$casks" | while read -r name installed current; do
+		is_upgraded "$name" && continue
+		printf '%s{"name": "%s", "installed_versions": ["%s"], "current_version": "%s"}' \
+			"$separator" "$name" "$installed" "$current"
+		separator=', '
+	done
+	printf ']}\n'
+}
+
+upgrade() {
+	# Options like --formula, --cask and --greedy don't matter here.
+	for name in "$@"; do
+		case "$name" in -*) continue ;; esac
+		line=$( (echo "$formulae"; echo "$casks") | grep "^$name ")
+		set -- $line
+		echo "==> Upgrading $name"
+		echo "  $2 -> $3"
+		echo "==> Downloading https://example.com/$name-$3.tar.gz"
+		sleep 1
+		echo "==> Pouring $name--$3.arm64_tahoe.bottle.tar.gz"
+		sleep 1
+		echo "🍺  /opt/homebrew/Cellar/$name/$3: 1,234 files, 56.7MB"
+		echo "$name" >> "$state/upgraded"
+	done
+}
+
+services_list() {
+	printf '['
+	separator=''
+	echo "$services" | while read -r name status user exit_code; do
+		[ -f "$state/services/$name" ] && read -r status user exit_code < "$state/services/$name"
+		[ "$user" = me ] && user=$(id -un)
+		printf '%s{"name": "%s", "status": "%s", "user": %s, "file": "/fake/homebrew.mxcl.%s.plist", "exit_code": %s}' \
+			"$separator" "$name" "$status" "$(json_or_null "$user")" "$name" "${exit_code#-}"
+		separator=', '
+	done | sed 's/"exit_code": }/"exit_code": null}/g'
+	printf ']\n'
+}
+
+service() {
+	action=$1 name=$2
+	if ! echo "$services" | grep -q "^$name "; then
+		echo "Error: No available formula with the name \"$name\"." >&2
+		exit 1
+	fi
+	sleep 1
+	case "$action" in
+	start | restart)
+		echo "started me -" > "$state/services/$name"
+		echo "==> Successfully started \`$name\` (label: homebrew.mxcl.$name)" ;;
+	stop)
+		echo "stopped me -" > "$state/services/$name"
+		echo "Stopping \`$name\`... (might take a while)"
+		echo "==> Successfully stopped \`$name\` (label: homebrew.mxcl.$name)" ;;
+	esac
+}
+
+case "$1" in
+update)
+	sleep 1
+	echo "==> Updating Homebrew..."
+	echo "Already up-to-date." ;;
+outdated)
+	sleep 1
+	outdated ;;
+upgrade)
+	shift
+	upgrade "$@" ;;
+services)
+	case "$2" in
+	list) services_list ;;
+	start | stop | restart) service "$2" "$3" ;;
+	*) echo "Error: Unknown command: services $2" >&2; exit 1 ;;
+	esac ;;
+*)
+	echo "Error: fake-brew doesn't know \"$*\"." >&2
+	exit 1 ;;
+esac

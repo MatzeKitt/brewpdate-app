@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Handle -->
+  <path d="M660 470 H700 a96 96 0 0 1 96 96 v64 a96 96 0 0 1 -96 96 H660" fill="none" stroke="#FFFFFF" stroke-width="60"/>
+  <!-- Mug -->
+  <rect x="290" y="380" width="390" height="440" rx="64" fill="#FFFFFF"/>
+  <!-- Foam -->
+  <g fill="#FFF6E5">
+    <circle cx="340" cy="372" r="74"/>
+    <circle cx="445" cy="318" r="92"/>
+    <circle cx="560" cy="330" r="84"/>
+    <circle cx="640" cy="382" r="66"/>
+    <rect x="266" y="370" width="440" height="80" rx="40"/>
+  </g>
+  <!-- Update arrows: two arcs of a circle around (485, 632), clockwise, each ending in a head -->
+  <g fill="#D9741C" stroke="#D9741C">
+    <path d="M383.5 584.7 A112 112 0 0 1 576.7 567.8" fill="none" stroke-width="40" stroke-linecap="round"/>
+    <path d="M603.1 605.4 L607.7 538.8 L538.9 586.9 Z" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M586.5 679.3 A112 112 0 0 1 393.3 696.2" fill="none" stroke-width="40" stroke-linecap="round"/>
+    <path d="M366.9 658.6 L362.3 725.2 L431.1 677.1 Z" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+</svg>
