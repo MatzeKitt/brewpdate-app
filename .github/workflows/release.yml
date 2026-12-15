@@ -45,7 +45,7 @@ jobs:
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "ARCHIVE=Brewpdate-$version.zip" >> "$GITHUB_ENV"
+          echo "ARCHIVE=Brewpdate.zip" >> "$GITHUB_ENV"
 
       - name: Check Sparkle public key
         run: |
