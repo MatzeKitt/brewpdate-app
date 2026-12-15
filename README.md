@@ -10,6 +10,8 @@
 <p>Keeps Homebrew up to date from the menu bar, in the spirit of <a href="https://github.com/zkokaja/Brewlet">Brewlet</a>.</p>
 
 <p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/download-for-macos.svg" alt="Download for macOS" height="80" width="208"></a></p>
+
+<p><img src=".github/assets/brewpdate-update.png" alt="Update tab with a list of all Homebrew packages with outstanding updates. Each with a checkbox to enable/disable it for an update"> <img src=".github/assets/brewpdate-services.png" alt="Services tab in Brewpdate to start, stop or restart services installed by Homebrew."></p>
 </div>
 
 ## Features
