@@ -45,9 +45,17 @@ A fresh clone signs ad-hoc. Then macOS asks for the notification permission agai
 make demo
 ```
 
-That relaunches a Debug build with `Tools/fake-brew` in place of `brew`: nine outdated packages, one of them pinned, and seven services in every state. Upgrades and service changes only pretend, and are remembered until the next `make demo`. `make run` goes back to the real Homebrew.
+That relaunches a Debug build with `Tools/fake-brew` in place of `brew`: eleven outdated packages, one of them pinned, and eleven services in every state. Upgrades and service changes only pretend, and are remembered until the next `make demo`. `make run` goes back to the real Homebrew.
 
 A Debug build takes the stand-in's path from `BREWPDATE_BREW`. Release builds ignore the variable.
+
+### Taking the screenshots
+
+```sh
+make screenshots
+```
+
+That takes the two screenshots at the top of this page again, in English, in dark mode and with the data of `Tools/fake-brew`, and saves them in `.github/assets`. The menu opens by itself for a few seconds; don't click elsewhere meanwhile, as that closes it. It needs macOS 27, but no permissions, and leaves a running Brewpdate and its settings alone.
 
 ## How it works
 

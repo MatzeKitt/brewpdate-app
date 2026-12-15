@@ -9,7 +9,7 @@ APP     := $(DERIVED)/Build/Products/Debug/Brewpdate.app
 .PHONY: help
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
-		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-11s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: generate
 generate: ## Regenerate the Xcode project from project.yml
@@ -37,6 +37,10 @@ demo: build ## Relaunch the app with made-up updates and services (Tools/fake-br
 	@pkill -x Brewpdate && while pgrep -x Brewpdate > /dev/null; do sleep 0.2; done || true
 	rm -rf "$${TMPDIR:-/tmp}/brewpdate-fake-brew"
 	open --env BREWPDATE_BREW="$(CURDIR)/Tools/fake-brew" $(APP)
+
+.PHONY: screenshots
+screenshots: build ## Take the README's screenshots, in English and with made-up data
+	Tools/screenshots $(APP) .github/assets
 
 .PHONY: check
 check: test build ## Everything CI would run

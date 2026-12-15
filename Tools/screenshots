@@ -1,0 +1,49 @@
+#!/bin/sh
+# Takes the README's screenshots of the Updates and Services tabs, in English and with the made-up
+# data of `Tools/fake-brew`. `make screenshots` builds the app and runs this.
+#
+# Usage: Tools/screenshots <Debug build of Brewpdate.app> <output folder>
+#
+# It runs a copy of the app with a bundle identifier of its own, so a Brewpdate that is already
+# running, its settings and the real Homebrew are left alone. The menu opens for a few seconds;
+# clicking elsewhere meanwhile closes it and fails the run. The app takes the pictures itself, see
+# `App/Screenshots.swift`, so this needs no permissions, but macOS 27.
+
+set -eu
+
+if [ $# -ne 2 ]; then
+	echo "Usage: $0 <Brewpdate.app> <output folder>" >&2
+	exit 64
+fi
+
+app=$1
+mkdir -p "$2"
+output=$(cd "$2" && pwd)
+tools=$(cd "$(dirname "$0")" && pwd)
+identifier=com.kittmedia.Brewpdate.screenshots
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/brewpdate-screenshots.XXXXXX")
+cleanup() {
+	rm -rf "$work"
+	defaults delete "$identifier" > /dev/null 2>&1 || true
+	# `defaults` leaves an empty file behind.
+	rm -f "$HOME/Library/Preferences/$identifier.plist"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+copy=$work/Brewpdate.app
+ditto "$app" "$copy"
+plutil -replace CFBundleIdentifier -string "$identifier" "$copy/Contents/Info.plist"
+# The changed Info.plist breaks the signature.
+codesign --force --deep --sign - "$copy" 2> "$work/codesign.log" || { cat "$work/codesign.log" >&2; exit 1; }
+
+# Arguments override the user's settings for this run only. Keyboard navigation would draw a focus
+# ring around the first control.
+BREWPDATE_BREW=$tools/fake-brew \
+BREWPDATE_FAKE_STATE=$work/fake-brew \
+BREWPDATE_SCREENSHOTS=$output \
+	"$copy/Contents/MacOS/Brewpdate" \
+	-AppleLanguages '(en)' -AppleLocale en_US \
+	-AppleKeyboardUIMode 0 \
+	-notifiesAboutUpdates NO -updatesHomebrewBeforeChecking NO

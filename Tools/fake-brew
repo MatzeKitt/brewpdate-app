@@ -10,9 +10,14 @@ state=${BREWPDATE_FAKE_STATE:-${TMPDIR:-/tmp}/brewpdate-fake-brew}
 mkdir -p "$state/services"
 touch "$state/upgraded"
 
+# Eleven packages and eleven services: enough for both lists to scroll, which makes the menu the
+# same size in both tabs for `Tools/screenshots`.
+
 # name installed current pinned
 formulae='ffmpeg 7.1_3 7.1.1
+gh 2.62.0 2.63.2
 git 2.47.0 2.47.1
+imagemagick 7.1.1-40 7.1.1-41
 node 22.11.0 23.3.0 pinned
 openssl@3 3.4.0 3.4.1
 python@3.13 3.13.0 3.13.1
@@ -25,12 +30,16 @@ visual-studio-code 1.95.3 1.96.0'
 
 # name status user exit_code
 services='dnsmasq started root -
+httpd none - -
 mailpit started me -
+memcached started me -
 mysql@8.4 started me -
 nginx error me 1
+php started me -
 postgresql@17 none - -
 redis stopped me -
-unbound scheduled root -'
+unbound scheduled root -
+varnish none - -'
 
 is_upgraded() {
 	grep -qx "$1" "$state/upgraded"

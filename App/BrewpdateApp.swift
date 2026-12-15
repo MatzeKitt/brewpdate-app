@@ -13,6 +13,9 @@ struct BrewpdateApp: App {
                 .environment(model)
         } label: {
             MenuBarLabel(count: model.upgradable.count)
+                #if DEBUG
+                .task { await Screenshots.takeIfRequested(of: model) }
+                #endif
         }
         .menuBarExtraStyle(.window)
 
