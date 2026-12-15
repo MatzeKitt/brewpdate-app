@@ -119,7 +119,8 @@ struct UpdatesView: View {
                     Text("Update \(model.selected.count) packages")
                         .frame(minWidth: 140)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
                 .disabled(model.selected.isEmpty || model.activity != .idle)
                 .keyboardShortcut(.defaultAction)
             }

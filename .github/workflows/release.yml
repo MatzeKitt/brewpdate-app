@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: xcode-27
     env:
       DERIVED_DATA: build/DerivedData
       XCARCHIVE: build/Brewpdate.xcarchive
@@ -73,8 +73,16 @@ jobs:
           echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
           keychain_password=$(openssl rand -base64 32)
           security create-keychain -p "$keychain_password" "$KEYCHAIN"
+          # The xcode-27 image may reject the password it was just given, but accepts an empty one:
+          # https://github.com/actions/runner-images/issues/14837
+          if ! security unlock-keychain -p "$keychain_password" "$KEYCHAIN"; then
+            echo "::warning::Couldn't unlock the signing keychain, retrying with an empty password."
+            security delete-keychain "$KEYCHAIN"
+            keychain_password=
+            security create-keychain -p "$keychain_password" "$KEYCHAIN"
+            security unlock-keychain -p "$keychain_password" "$KEYCHAIN"
+          fi
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
-          security unlock-keychain -p "$keychain_password" "$KEYCHAIN"
           echo "$DEVELOPER_ID_P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
           security import "$RUNNER_TEMP/developer-id.p12" -k "$KEYCHAIN" -f pkcs12 \
             -P "$DEVELOPER_ID_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security

@@ -23,7 +23,8 @@ struct MenuContentView: View {
                     .tag(Tab.updates)
                 Text("Services").tag(Tab.services)
             }
-            .pickerStyle(.segmented)
+            .tabsPickerStyle()
+            .controlSize(.large)
             .labelsHidden()
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
@@ -55,7 +56,7 @@ struct MenuContentView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Brewpdate")
                     .font(.headline)
@@ -77,7 +78,8 @@ struct MenuContentView: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
                 .disabled(model.activity != .idle || model.brew == nil)
                 .help("Check for updates")
                 .keyboardShortcut("r")
@@ -123,6 +125,18 @@ struct MenuContentView: View {
         }
         .buttonStyle(.borderless)
         .font(.callout)
+    }
+}
+
+private extension View {
+    /// The tabs style, which VoiceOver announces as tabs, or a segmented control before macOS 27.
+    @ViewBuilder
+    func tabsPickerStyle() -> some View {
+        if #available(macOS 27.0, *) {
+            pickerStyle(.tabs)
+        } else {
+            pickerStyle(.segmented)
+        }
     }
 }
 

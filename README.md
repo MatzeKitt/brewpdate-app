@@ -27,7 +27,7 @@
 
 - macOS 26 or later
 - [Homebrew](https://brew.sh) in `/opt/homebrew` or `/usr/local`
-- To build: Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+- To build: Xcode 27 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ## Build and run
 
