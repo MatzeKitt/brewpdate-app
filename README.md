@@ -1,15 +1,15 @@
 <div align="center">
-	<p>
+	<div>
 		<picture>
 			<img src=".github/assets/app-icon@256x256.png" alt="Brewpdate logo" height="128" width="128">
 		</picture>
-	</p>
-	
-	<h1>Brewpdate</h1>
-	
-	<p>Keeps Homebrew up to date from the menu bar, in the spirit of [Brewlet](https://github.com/zkokaja/Brewlet).</p>
-	
-	<p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/app-icon@256x256.png" alt="Download for macOS" height="40" width="104"></a></p>
+	</div>
+
+<h1>Brewpdate</h1>
+
+<p>Keeps Homebrew up to date from the menu bar, in the spirit of [Brewlet](https://github.com/zkokaja/Brewlet).</p>
+
+<p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/app-icon@256x256.png" alt="Download for macOS" height="40" width="104"></a></p>
 </div>
 
 ## Features
