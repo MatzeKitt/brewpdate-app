@@ -7,9 +7,9 @@
 
 <h1>Brewpdate</h1>
 
-<p>Keeps Homebrew up to date from the menu bar, in the spirit of [Brewlet](https://github.com/zkokaja/Brewlet).</p>
+<p>Keeps Homebrew up to date from the menu bar, in the spirit of <a href="https://github.com/zkokaja/Brewlet">Brewlet</a>.</p>
 
-<p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/download-for-macos.svg" alt="Download for macOS" height="40" width="104"></a></p>
+<p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/download-for-macos.svg" alt="Download for macOS" height="80" width="208"></a></p>
 </div>
 
 ## Features
