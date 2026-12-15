@@ -11,7 +11,7 @@
 
 <p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/download-for-macos.svg" alt="Download for macOS" height="80" width="208"></a></p>
 
-<p><img src=".github/assets/brewpdate-update.png" alt="Update tab with a list of all Homebrew packages with outstanding updates. Each with a checkbox to enable/disable it for an update"> <img src=".github/assets/brewpdate-services.png" alt="Services tab in Brewpdate to start, stop or restart services installed by Homebrew."></p>
+<p align="center"><img src=".github/assets/brewpdate-update.png" alt="Update tab with a list of all Homebrew packages with outstanding updates. Each with a checkbox to enable/disable it for an update" height="526" width="380"> <img src=".github/assets/brewpdate-services.png" alt="Services tab in Brewpdate to start, stop or restart services installed by Homebrew." height="526" width="380"></p>
 </div>
 
 ## Features
