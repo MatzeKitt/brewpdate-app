@@ -6,7 +6,9 @@ struct ServicesView: View {
     @Environment(AppModel.self) private var model
 
     private static let rowHeight: CGFloat = 38
-    private static let maxListHeight: CGFloat = 360
+    /// Higher than in `UpdatesView` by what that has around its list, so that the menu keeps its size
+    /// when switching between two long lists.
+    private static let maxListHeight: CGFloat = 403
 
     var body: some View {
         VStack(spacing: 0) {
