@@ -5,7 +5,10 @@ import AppKit
 ///
 /// Drawn rather than an SF Symbol of its own, as there is none for a mug with arrows. The arrows are
 /// drawn too: those of `arrow.trianglehead.2.clockwise` are taller than wide, so they'd wobble as
-/// they turn. Both states are drawn the same way, so they have the same size.
+/// they turn.
+///
+/// Both states are drawn images, even the empty mug, which could be the symbol itself: the menu bar
+/// places a symbol image differently from a drawn one, which made the icon jump when it filled up.
 @MainActor
 enum MenuBarIcon {
     static let empty = draw(hasUpdates: false)
@@ -25,13 +28,10 @@ enum MenuBarIcon {
         let configuration = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
         let mug = NSImage(systemSymbolName: hasUpdates ? "mug.fill" : "mug", accessibilityDescription: nil)!
             .withSymbolConfiguration(configuration)!
-        guard hasUpdates else {
-            mug.isTemplate = true
-            return mug
-        }
 
         let image = NSImage(size: mug.size, flipped: false) { rect in
             mug.draw(in: rect)
+            guard hasUpdates else { return true }
             // The middle of the mug's body, measured on the symbol: the handle takes the right
             // third, the rim the top quarter.
             let center = CGPoint(x: rect.width * 0.43, y: rect.height * 0.44)
@@ -51,6 +51,8 @@ enum MenuBarIcon {
             )
             return true
         }
+        // The symbol's, which the menu bar aligns the icon by, for both states alike.
+        image.alignmentRect = mug.alignmentRect
         image.isTemplate = true
         return image
     }
