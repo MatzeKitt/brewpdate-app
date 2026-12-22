@@ -16,7 +16,7 @@
 
 ## Features
 
-- **Menu bar only**: no Dock icon, no window. The mug in the menu bar fills up when updates are available, with translucent update arrows in it.
+- **Menu bar only**: no Dock icon, no window. The mug in the menu bar fills up when updates are available, with translucent update arrows in it that turn while updates install.
 - **Updates**: lists every outdated formula and cask with its installed and new version. All of them are checked to start with; uncheck the ones to leave alone, or use **Select all** to check or uncheck them all at once. **Update** upgrades the checked packages and shows Homebrew's output as it runs. Pinned formulae are listed but can't be checked, as `brew upgrade` skips them.
 - **Services**: lists the services of all installed formulae with their state (running, stopped, not started, scheduled, error with its exit code) and starts, stops and restarts them.
 - **Checks on a schedule**: every 1, 3, 6, 12 or 24 hours, and right away after waking from sleep when a check fell due meanwhile. Each check runs `brew update` first (can be turned off) and then `brew outdated`. ⌘R in the menu checks right away.
