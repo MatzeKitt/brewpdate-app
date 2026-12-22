@@ -9,6 +9,9 @@ struct SettingsView: View {
     @AppStorage(Preferences.updatesHomebrew) private var updatesHomebrew = true
     @AppStorage(Preferences.includesGreedyCasks) private var includesGreedyCasks = false
     @AppStorage(Preferences.notifies) private var notifies = true
+    @AppStorage(Preferences.installsAutomatically) private var installsAutomatically = false
+    @AppStorage(Preferences.notifiesWhenInstallingStarts) private var notifiesWhenInstallingStarts = false
+    @AppStorage(Preferences.notifiesWhenInstallingEnds) private var notifiesWhenInstallingEnds = true
 
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemProblem: String?
@@ -49,12 +52,29 @@ struct SettingsView: View {
                 .onChange(of: includesGreedyCasks) {
                     Task { await model.checkForUpdates() }
                 }
-                Toggle("Notify me about new updates", isOn: $notifies)
-                    .onChange(of: notifies) { _, enabled in
-                        if enabled {
-                            Task { await Notifier().requestAuthorization() }
-                        }
+                Toggle(isOn: $installsAutomatically) {
+                    Text("Install updates automatically")
+                    Text("Installs the checked updates after each check, starting now. Uncheck an update in the menu to leave it out.")
+                }
+                .onChange(of: installsAutomatically) { _, enabled in
+                    if enabled {
+                        Task { await model.checkForUpdates() }
                     }
+                }
+            }
+
+            Section("Notifications") {
+                Toggle("About new updates", isOn: $notifies)
+                    .onChange(of: notifies, requestAuthorization)
+                Toggle("When automatic updates start", isOn: $notifiesWhenInstallingStarts)
+                    .onChange(of: notifiesWhenInstallingStarts, requestAuthorization)
+                    .disabled(!installsAutomatically)
+                Toggle(isOn: $notifiesWhenInstallingEnds) {
+                    Text("When automatic updates finish")
+                    Text("Lists what was installed and what wasn't.")
+                }
+                .onChange(of: notifiesWhenInstallingEnds, requestAuthorization)
+                .disabled(!installsAutomatically)
             }
 
             Section("Brewpdate \(updater.version)") {
@@ -73,6 +93,13 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Asks for the permission to notify, which macOS asks the user only the first time.
+    private func requestAuthorization(_ wasEnabled: Bool, _ isEnabled: Bool) {
+        if isEnabled {
+            Task { await Notifier().requestAuthorization() }
+        }
     }
 
     private func setLaunchesAtLogin(_ enabled: Bool) {

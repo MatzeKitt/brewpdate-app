@@ -51,6 +51,96 @@
         }
       }
     },
+    "%lld updates couldn't be installed" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Update konnte nicht installiert werden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Updates konnten nicht installiert werden"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld update couldn't be installed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld updates couldn't be installed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld updates installed" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Update installiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Updates installiert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld update installed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld updates installed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About new updates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über neue Updates"
+          }
+        }
+      }
+    },
     "All installed formulae and casks are at their newest version." : {
       "localizations" : {
         "de" : {
@@ -293,6 +383,76 @@
         }
       }
     },
+    "Install updates automatically" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates automatisch installieren"
+          }
+        }
+      }
+    },
+    "Installing %lld updates" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Update wird installiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Updates werden installiert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Installing %lld update"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Installing %lld updates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Installs the checked updates after each check, starting now. Uncheck an update in the menu to leave it out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert die ausgewählten Updates nach jeder Prüfung, auch gleich jetzt. Wähle ein Update im Menü ab, um es auszulassen."
+          }
+        }
+      }
+    },
+    "Lists what was installed and what wasn't." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nennt, was installiert wurde und was nicht."
+          }
+        }
+      }
+    },
     "Loading services…" : {
       "localizations" : {
         "de" : {
@@ -323,6 +483,16 @@
         }
       }
     },
+    "Not installed: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht installiert: %@"
+          }
+        }
+      }
+    },
     "Not started" : {
       "localizations" : {
         "de" : {
@@ -333,12 +503,12 @@
         }
       }
     },
-    "Notify me about new updates" : {
+    "Notifications" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über neue Updates benachrichtigen"
+            "value" : "Mitteilungen"
           }
         }
       }
@@ -605,6 +775,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ansicht"
+          }
+        }
+      }
+    },
+    "When automatic updates finish" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn automatische Updates abgeschlossen sind"
+          }
+        }
+      }
+    },
+    "When automatic updates start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn automatische Updates beginnen"
           }
         }
       }

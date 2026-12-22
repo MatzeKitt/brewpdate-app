@@ -12,7 +12,7 @@ struct BrewpdateApp: App {
             MenuContentView()
                 .environment(model)
         } label: {
-            MenuBarLabel(count: model.upgradable.count)
+            MenuBarLabel(count: model.upgradable.count, isUpdating: model.activity == .upgrading)
                 #if DEBUG
                 .task { await Screenshots.takeIfRequested(of: model) }
                 #endif
@@ -42,17 +42,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 }
 
-/// The icon in the menu bar: an empty mug, or a full one with update arrows in it.
+/// The icon in the menu bar: an empty mug, or a full one with update arrows in it, which turn while
+/// updates are installed.
 struct MenuBarLabel: View {
     let count: Int
+    let isUpdating: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var frame = 0
 
     var body: some View {
-        if count > 0 {
-            Image(nsImage: MenuBarIcon.updates)
-                .accessibilityLabel(Text("\(count) updates available"))
-        } else {
-            Image(nsImage: MenuBarIcon.empty)
-                .accessibilityLabel(Text("Brewpdate"))
+        Group {
+            if isUpdating {
+                Image(nsImage: MenuBarIcon.updating[frame])
+                    .accessibilityLabel(Text("Updating…"))
+            } else if count > 0 {
+                Image(nsImage: MenuBarIcon.updates)
+                    .accessibilityLabel(Text("\(count) updates available"))
+            } else {
+                Image(nsImage: MenuBarIcon.empty)
+                    .accessibilityLabel(Text("Brewpdate"))
+            }
+        }
+        .task(id: isUpdating && !reduceMotion) {
+            // Back to the start, which is the still icon, so it doesn't jump when the update ends.
+            frame = 0
+            guard isUpdating, !reduceMotion else { return }
+            // Cancelled when the update ends: stops before turning on past the start again.
+            while (try? await Task.sleep(for: MenuBarIcon.frameDuration)) != nil {
+                frame = (frame + 1) % MenuBarIcon.updating.count
+            }
         }
     }
 }
