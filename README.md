@@ -20,7 +20,8 @@
 - **Updates**: lists every outdated formula and cask with its installed and new version. All of them are checked to start with; uncheck the ones to leave alone, or use **Select all** to check or uncheck them all at once. **Update** upgrades the checked packages and shows Homebrew's output as it runs. Pinned formulae are listed but can't be checked, as `brew upgrade` skips them.
 - **Services**: lists the services of all installed formulae with their state (running, stopped, not started, scheduled, error with its exit code) and starts, stops and restarts them.
 - **Checks on a schedule**: every 1, 3, 6, 12 or 24 hours, and right away after waking from sleep when a check fell due meanwhile. Each check runs `brew update` first (can be turned off) and then `brew outdated`. ⌘R in the menu checks right away.
-- **Notifications** about new updates, once per package and version.
+- **Installs updates automatically** if you like (Settings → Install updates automatically): after each check, scheduled or with ⌘R, and right when you turn it on, Brewpdate upgrades the checked packages and tells you in a notification what it installed and what failed (see Notifications). Packages you uncheck stay unchecked, also after a relaunch, and are left alone.
+- **Notifications** about new updates, once per package and version, and, if you like, when automatic updates start and finish. Each can be turned off in Settings → Notifications.
 - **Casks that update themselves**, like most browsers, are left out unless Settings → Include casks that update themselves is on (`--greedy`).
 - **Password prompts**: some cask installers need an administrator. Homebrew then asks for the password in a dialog instead of a terminal.
 - Opens at login if you like, in English and German, and updates itself with [Sparkle](https://sparkle-project.org).

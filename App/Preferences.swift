@@ -7,7 +7,14 @@ enum Preferences {
     static let updatesHomebrew = "updatesHomebrewBeforeChecking"
     static let includesGreedyCasks = "includesGreedyCasks"
     static let notifies = "notifiesAboutUpdates"
+    static let notifiesWhenInstallingStarts = "notifiesWhenAutomaticUpdatesStart"
+    static let notifiesWhenInstallingEnds = "notifiesWhenAutomaticUpdatesEnd"
+    static let installsAutomatically = "installsUpdatesAutomatically"
     static let announcedUpdates = "announcedUpdates"
+    static let deselectedPackages = "deselectedPackages"
+
+    /// Every kind of notification, each turned on and off on its own.
+    static let notificationKinds = [notifies, notifiesWhenInstallingStarts, notifiesWhenInstallingEnds]
 
     static let checkIntervalOptions = [1, 3, 6, 12, 24]
 
@@ -18,6 +25,9 @@ enum Preferences {
             updatesHomebrew: true,
             includesGreedyCasks: false,
             notifies: true,
+            notifiesWhenInstallingStarts: false,
+            notifiesWhenInstallingEnds: true,
+            installsAutomatically: false,
         ])
     }
 }

@@ -30,8 +30,15 @@ final class AppModel {
     /// The services with a start, stop or restart in progress.
     private(set) var busyServices: Set<String> = []
 
-    /// Kept as the packages *not* to upgrade, so that new updates start out selected.
-    private var deselected: Set<String> = []
+    /// Kept as the packages *not* to upgrade, so that new updates start out selected. Kept across
+    /// launches too, so that automatic updates leave them alone after a relaunch.
+    private var deselected: Set<String> = [] {
+        didSet {
+            if deselected != oldValue {
+                defaults.set(deselected.sorted(), forKey: Preferences.deselectedPackages)
+            }
+        }
+    }
     @ObservationIgnored private var lastAttempt: Date?
     @ObservationIgnored private var scheduler: Task<Void, Never>?
     @ObservationIgnored private let notifier = Notifier()
@@ -39,6 +46,7 @@ final class AppModel {
 
     init() {
         Preferences.register()
+        deselected = Set(defaults.stringArray(forKey: Preferences.deselectedPackages) ?? [])
         locateBrew()
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
@@ -47,7 +55,7 @@ final class AppModel {
             MainActor.assumeIsolated { self?.reschedule() }
         }
         Task {
-            if defaults.bool(forKey: Preferences.notifies) {
+            if Preferences.notificationKinds.contains(where: defaults.bool(forKey:)) {
                 await notifier.requestAuthorization()
             }
         }
@@ -118,7 +126,8 @@ final class AppModel {
         }
     }
 
-    /// Runs `brew update`, if enabled, and then lists the outdated packages.
+    /// Runs `brew update`, if enabled, and then lists the outdated packages. When updates are
+    /// installed automatically, it then upgrades the selected ones.
     func checkForUpdates() async {
         if brew == nil {
             // Installed since the last attempt, perhaps.
@@ -128,7 +137,6 @@ final class AppModel {
         activity = .checking
         problem = nil
         lastAttempt = .now
-        defer { activity = .idle }
 
         if defaults.bool(forKey: Preferences.updatesHomebrew) {
             do {
@@ -138,10 +146,21 @@ final class AppModel {
                 problem = describe(error)
             }
         }
-        await loadOutdated(with: brew)
+        let hasLoaded = await loadOutdated(with: brew)
+        activity = .idle
+        guard hasLoaded else { return }
+
+        // Read only now, so that turning it on during a check counts.
+        let packages = defaults.bool(forKey: Preferences.installsAutomatically) ? selected : []
+        // What is about to be installed isn't announced as available: the result is, instead.
+        await notifier.announce(outdated, except: Set(packages.map(\.id)))
+        if !packages.isEmpty {
+            await upgrade(packages, automatically: true)
+        }
     }
 
-    private func loadOutdated(with brew: Brew) async {
+    /// Lists the outdated packages. Returns whether that worked.
+    private func loadOutdated(with brew: Brew) async -> Bool {
         do {
             let packages = try await brew.outdated(greedy: defaults.bool(forKey: Preferences.includesGreedyCasks))
             outdated = packages
@@ -150,9 +169,10 @@ final class AppModel {
             if packages.isEmpty {
                 notifier.withdraw()
             }
-            await notifier.announce(packages)
+            return true
         } catch {
             problem = describe(error)
+            return false
         }
     }
 
@@ -160,12 +180,22 @@ final class AppModel {
 
     /// Upgrades the selected packages, then lists what is still outdated.
     func upgradeSelected() async {
-        let packages = selected
+        await upgrade(selected)
+    }
+
+    /// Upgrades the packages, then lists what is still outdated.
+    ///
+    /// - Parameter automatically: Whether the user didn't ask for it, so that they are told about
+    ///   it in notifications.
+    private func upgrade(_ packages: [OutdatedPackage], automatically: Bool = false) async {
         guard activity == .idle, let brew, !packages.isEmpty else { return }
         activity = .upgrading
         problem = nil
         log = ""
         defer { activity = .idle }
+        if automatically {
+            await notifier.announceInstalling(packages)
+        }
 
         // The lines arrive off the main actor. A stream keeps them in order.
         let (lines, continuation) = AsyncStream.makeStream(of: String.self)
@@ -185,7 +215,19 @@ final class AppModel {
         continuation.finish()
         await consumer.value
 
-        await loadOutdated(with: brew)
+        let hasLoaded = await loadOutdated(with: brew)
+        if hasLoaded {
+            await notifier.announce(outdated)
+        }
+        if automatically {
+            // Without the new list, what was installed isn't known: then the menu shows the
+            // problem, and the notification that the updates started is just taken back.
+            let remaining = Set(outdated.map(\.id))
+            await notifier.announceInstalled(
+                hasLoaded ? packages.filter { !remaining.contains($0.id) } : [],
+                failed: hasLoaded ? packages.filter { remaining.contains($0.id) } : []
+            )
+        }
         // An upgrade restarts the services of upgraded formulae.
         await refreshServices()
     }
