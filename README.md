@@ -9,7 +9,7 @@
 
 <p>Keeps Homebrew up to date from the menu bar, in the spirit of <a href="https://github.com/zkokaja/Brewlet">Brewlet</a>.</p>
 
-<p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.zip"><img src=".github/assets/download-for-macos.svg" alt="Download for macOS" height="80" width="208"></a></p>
+<p><a href="https://github.com/MatzeKitt/brewpdate-app/releases/latest/download/Brewpdate.dmg"><img src=".github/assets/download-for-macos.svg" alt="Download for macOS" height="80" width="208"></a></p>
 
 <p align="center"><img src=".github/assets/brewpdate-update.png" alt="Update tab with a list of all Homebrew packages with outstanding updates. Each with a checkbox to enable/disable it for an update" height="526" width="380"> <img src=".github/assets/brewpdate-services.png" alt="Services tab in Brewpdate to start, stop or restart services installed by Homebrew." height="526" width="380"></p>
 </div>
@@ -94,7 +94,7 @@ git tag -a v1.0.0 -m "First release"
 git push origin v1.0.0
 ```
 
-`.github/workflows/release.yml` builds the app with the tag's version, signs it with Developer ID, notarizes it, and publishes a GitHub release with the zipped app and the Sparkle appcast. The workflow lists the secrets it needs.
+`.github/workflows/release.yml` builds the app with the tag's version, signs it with Developer ID, notarizes it, and publishes a GitHub release with the app in a disk image and the Sparkle appcast. The workflow lists the secrets it needs.
 
 Updates are signed with the Sparkle key in the login keychain under the account `brewpdate`; its public key is `SUPublicEDKey` in `project.yml`. The workflow takes the private key from the `SPARKLE_PRIVATE_KEY` secret. To set it:
 
