@@ -68,6 +68,23 @@ An app started from the Finder gets almost no environment from the user's shell.
 
 Cask installers that need an administrator run `sudo`, which has no terminal to ask on. Brewpdate sets `SUDO_ASKPASS` to `askpass` in its bundle, so Homebrew runs `sudo -A`, which shows a password dialog instead.
 
+## Crash reports
+
+When Brewpdate crashes, it sends a report to the developer the next time it starts, so the crash can be fixed. To turn that off, turn off Settings → Send crash reports.
+
+The reports go to `rustrak.kittmedia.com`, the developer's own server. It runs [Rustrak](https://rustrak.dev), an open source error tracker, so no third party receives them. The app creates them with the [Sentry SDK](https://github.com/getsentry/sentry-cocoa).
+
+A report contains:
+
+- where in the code the app crashed, and what its other threads were doing at that moment
+- the error message, and the file paths of the app and the system libraries it uses (on a Mac, these contain your user name if the app is in your home folder)
+- the version of the app and when it was started
+- the device model, the system version, the region setting and the memory
+
+It contains no account and no ID of you or your device. As with every connection, the server sees the IP address the report comes from. Nothing is sent unless the app crashes: no usage statistics, no network requests and no screenshots.
+
+For development: [`CrashReporter.swift`](App/CrashReporter.swift) is the same in all of the developer's apps, and [`CrashReporterDSN.swift`](App/CrashReporterDSN.swift) names the Rustrak project the reports go to, one per app and platform. Debug builds report nothing, unless they get a DSN in the environment variable `CRASH_REPORTER_DSN`. Then `kill -SEGV <pid>` makes a report to try it with. Crashes aren't reported while a debugger is attached.
+
 ## Releasing
 
 Pushing a version tag builds, signs and publishes a release:

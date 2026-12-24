@@ -7,6 +7,10 @@ struct BrewpdateApp: App {
     @State private var model = AppModel()
     @State private var updater = Updater()
 
+    init() {
+        CrashReporter.start()
+    }
+
     var body: some Scene {
         MenuBarExtra {
             MenuContentView()

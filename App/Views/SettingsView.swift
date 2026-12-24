@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(Preferences.installsAutomatically) private var installsAutomatically = false
     @AppStorage(Preferences.notifiesWhenInstallingStarts) private var notifiesWhenInstallingStarts = false
     @AppStorage(Preferences.notifiesWhenInstallingEnds) private var notifiesWhenInstallingEnds = true
+    @AppStorage(CrashReporter.enabledKey) private var sendsCrashReports = true
 
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemProblem: String?
@@ -87,6 +88,10 @@ struct SettingsView: View {
                 } label: {
                     Text("Brewpdate updates itself with Sparkle.")
                         .foregroundStyle(.secondary)
+                }
+                Toggle(isOn: $sendsCrashReports) {
+                    Text("Send crash reports")
+                    Text("When the app crashes, the developer gets a report with technical details, like the place in the code, the app's version and the device model.")
                 }
             }
         }
